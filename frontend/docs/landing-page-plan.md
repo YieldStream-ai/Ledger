@@ -198,3 +198,32 @@ Makefile                              (+ `openapi` target)
 - Responsive: check layouts at 375, 768, 1280 and 1440, using the browser tool for screenshots if available.
 - Grep check: no remaining `99.2`, `4,200`, `npm install @yieldstream`, `/v1/parse`, `Citi`, `All systems operational` outside placeholder-labeled spots.
 
+---
+
+## Implementation status (2026-12-05)
+
+Steps 0–8 are implemented. `npm run build` and `npm run lint` are clean.
+
+**Verified:**
+- Every route returns the correct entry in both `vite` and `vite preview`, including deep-link refreshes. `/app/*` still serves `app.html`.
+- Headless Chrome renders `/`, `/docs/*`, `/docs/api/*`, `/changelog`, `/contact` and the 404 page. Each has one `h1` and a correct `document.title`.
+- No horizontal overflow at 375 px or 1440 px.
+- Keyboard:
+  - Skip link moves focus to `<main>`.
+  - Tab order is logical.
+  - Code tabs respond to Arrow and Home/End keys.
+  - The mobile menu opens with Enter and closes with Escape, returning focus to the toggle.
+- Contrast: every text token pair is ≥ 4.5:1, and the focus ring is ≥ 3:1.
+
+**Corrections found while checking copy against the code:**
+- PII redaction ("Privacy Shield") and multi-file stitching are not implemented. They were removed from features, the comparison table and pricing.
+- The review queue is fed only by **failed balance reconciliation**. Low confidence (< 0.6) only sets `needs_human_review`. The queue is **in-memory per API instance**, so it isn't durable on Lambda.
+- The quality gate has no explicit skew check. It measures sharpness, contrast, DPI, dark-pixel ratio and corner coverage. The README says "skew".
+- The real template IDs are `chase`, `bofa`, `wells_fargo`, and so on, not `chase_checking_v3`.
+- `index.html` `og:description` claimed "99.2% accuracy". This has been fixed.
+- The local `node_modules/lucide-react` was missing its `.d.ts`, so `tsc` failed even on untouched app files. It has been reinstalled from the lockfile.
+
+**Additional open questions:**
+12. Social links to `github.com/yieldstream` and `x.com/yieldstream` were removed because they're unverified (the repo org is `YieldStream-ai`). Should they come back?
+13. FastAPI serves Swagger at `/docs`. If the API and the marketing site ever share an origin, one of them needs a different path.
+14. Should the review queue be made durable (for example in DynamoDB) before it's marketed as a feature?
