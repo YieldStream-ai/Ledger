@@ -6,19 +6,25 @@ import tailwindcss from '@tailwindcss/vite'
 const apiTarget = process.env.API_TARGET || 'http://localhost:8100'
 
 /**
- * Rewrites /app and /app/* requests to serve app.html,
- * so the SPA handles all sub-routes under /app.
+ * Rewrites /app and /app/* requests to serve app.html, so the demo app handles
+ * its own sub-routes. Every other unknown path falls through to Vite's SPA
+ * fallback (index.html), where the marketing site's react-router takes over
+ * (/docs/*, /changelog, 404s). Production hosting needs the same two rewrites.
  */
 function appFallback(): Plugin {
+  const rewrite = (req: { url?: string }, _res: unknown, next: () => void) => {
+    if (req.url && (req.url === '/app' || req.url.startsWith('/app/') || req.url.startsWith('/app?'))) {
+      req.url = '/app.html'
+    }
+    next()
+  }
   return {
     name: 'app-fallback',
     configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        if (req.url && (req.url === '/app' || req.url.startsWith('/app/'))) {
-          req.url = '/app.html'
-        }
-        next()
-      })
+      server.middlewares.use(rewrite)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite)
     },
   }
 }
