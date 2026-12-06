@@ -19,6 +19,11 @@ frontend-dev:
 frontend-build:
 	cd frontend && npm run build
 
+# Regenerate the OpenAPI snapshot that powers /docs/api/* on the marketing site.
+# Re-run (and commit the result) whenever routes or response models change.
+openapi:
+	.venv/bin/python -W ignore -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=2))" > frontend/src/marketing/docs/openapi.json
+
 up:
 	docker compose up --build
 

@@ -1,0 +1,3021 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "YieldStream Ledger",
+    "description": "Document parsing and financial intelligence API \u2014 extract structured data from bank statements, tax returns, and MCA applications.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/parse": {
+      "post": {
+        "summary": "Parse Document",
+        "description": "Download PDF from URL, extract text, classify, and parse.",
+        "operationId": "parse_document_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/parse/upload": {
+      "post": {
+        "summary": "Parse Upload",
+        "description": "Accept PDF as multipart upload.",
+        "operationId": "parse_upload_parse_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_parse_upload_parse_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/classify": {
+      "post": {
+        "summary": "Classify Document",
+        "description": "Download PDF, extract text, and classify the document type.",
+        "operationId": "classify_document_classify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassifyResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/extract-approval": {
+      "post": {
+        "summary": "Extract Approval",
+        "description": "Accept an approval letter as multipart upload, extract offer terms.",
+        "operationId": "extract_approval_extract_approval_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_extract_approval_extract_approval_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalExtractionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/extract-approval/url": {
+      "post": {
+        "summary": "Extract Approval From Url",
+        "description": "Download an approval letter from URL, then extract offer terms.",
+        "operationId": "extract_approval_from_url_extract_approval_url_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_extract_approval_from_url_extract_approval_url_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalExtractionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/enrich": {
+      "post": {
+        "summary": "Enrich",
+        "description": "Analyze bank statement text with Gemini and return structured financial intelligence.\n\nThis endpoint takes raw OCR-extracted text (from a prior /parse call) and\nproduces 25+ structured financial fields for MCA underwriting evaluation.\n\nRequires GOOGLE_AI_API_KEY to be set.",
+        "operationId": "enrich_v1_enrich_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrichRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankIntelligenceResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/review/queue": {
+      "get": {
+        "tags": [
+          "review"
+        ],
+        "summary": "List Review Queue",
+        "operationId": "list_review_queue_review_queue_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Review Queue Review Queue Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Clear Queue",
+        "operationId": "clear_queue_review_queue_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/review/queue/{item_id}": {
+      "delete": {
+        "tags": [
+          "review"
+        ],
+        "summary": "Remove Queue Item",
+        "operationId": "remove_queue_item_review_queue__item_id__delete",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/bank": {
+      "get": {
+        "tags": [
+          "templates"
+        ],
+        "summary": "List Bank Templates",
+        "description": "Return all registered bank templates with match counts (last 30 days).",
+        "operationId": "list_bank_templates_templates_bank_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs": {
+      "post": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Create Job",
+        "description": "Create a job and return a presigned POST for uploading the PDF.",
+        "operationId": "create_job_jobs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/JobOptions"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Options"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateJobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Get Job",
+        "description": "Job status; the full ParseResponse is included once the job is COMPLETED.",
+        "operationId": "get_job_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivePosition": {
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "lender_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lender Name"
+          },
+          "daily_debit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Debit"
+          },
+          "monthly_payment": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Payment"
+          },
+          "estimated_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Balance"
+          },
+          "first_seen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Seen"
+          }
+        },
+        "type": "object",
+        "title": "ActivePosition"
+      },
+      "ApprovalExtractionResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalLetterData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extraction_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Method"
+          },
+          "processing_time_ms": {
+            "type": "integer",
+            "title": "Processing Time Ms",
+            "default": 0
+          },
+          "tier_logs": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Tier Logs",
+            "default": []
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ApprovalExtractionResponse",
+        "description": "Response envelope for the /extract-approval endpoint."
+      },
+      "ApprovalLetterData": {
+        "properties": {
+          "lender_name": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approved_amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "factor_rate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buy_rate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "term_days": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_frequency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payment_amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total_payback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "net_funding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commission_points": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stipulations": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiration_date": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldExtraction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overall_confidence": {
+            "type": "number",
+            "title": "Overall Confidence",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "ApprovalLetterData",
+        "description": "Structured data extracted from an MCA approval / offer letter."
+      },
+      "BankIntelligenceResult": {
+        "properties": {
+          "monthly_revenue_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Revenue Avg"
+          },
+          "monthly_revenue_trend": {
+            "type": "string",
+            "title": "Monthly Revenue Trend",
+            "default": "stable"
+          },
+          "revenue_volatility": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Volatility"
+          },
+          "best_month_revenue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month Revenue"
+          },
+          "worst_month_revenue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Month Revenue"
+          },
+          "average_daily_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Daily Balance"
+          },
+          "lowest_daily_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowest Daily Balance"
+          },
+          "ending_daily_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ending Daily Balance"
+          },
+          "edb_trend": {
+            "type": "string",
+            "title": "Edb Trend",
+            "default": "flat"
+          },
+          "days_below_threshold": {
+            "type": "integer",
+            "title": "Days Below Threshold",
+            "default": 0
+          },
+          "negative_days_count": {
+            "type": "integer",
+            "title": "Negative Days Count",
+            "default": 0
+          },
+          "nsf_count_30d": {
+            "type": "integer",
+            "title": "Nsf Count 30D",
+            "default": 0
+          },
+          "nsf_count_60d": {
+            "type": "integer",
+            "title": "Nsf Count 60D",
+            "default": 0
+          },
+          "nsf_count_90d": {
+            "type": "integer",
+            "title": "Nsf Count 90D",
+            "default": 0
+          },
+          "deposit_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Count"
+          },
+          "avg_transaction_size": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Transaction Size"
+          },
+          "active_mca_positions": {
+            "items": {
+              "$ref": "#/components/schemas/McaPosition"
+            },
+            "type": "array",
+            "title": "Active Mca Positions",
+            "default": []
+          },
+          "total_daily_debits": {
+            "type": "number",
+            "title": "Total Daily Debits",
+            "default": 0
+          },
+          "stacking_burden_pct": {
+            "type": "number",
+            "title": "Stacking Burden Pct",
+            "default": 0
+          },
+          "dscr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dscr"
+          },
+          "lien_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lien Flags",
+            "default": []
+          },
+          "transfer_flags": {
+            "items": {
+              "$ref": "#/components/schemas/TransferFlag"
+            },
+            "type": "array",
+            "title": "Transfer Flags",
+            "default": []
+          },
+          "flagged_anomalies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flagged Anomalies",
+            "default": []
+          },
+          "human_review_required": {
+            "type": "boolean",
+            "title": "Human Review Required",
+            "default": false
+          },
+          "ocr_confidence": {
+            "type": "number",
+            "title": "Ocr Confidence",
+            "default": 0
+          },
+          "underwriting_summary": {
+            "type": "string",
+            "title": "Underwriting Summary",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "BankIntelligenceResult"
+      },
+      "Body_extract_approval_extract_approval_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_extract_approval_extract_approval_post"
+      },
+      "Body_extract_approval_from_url_extract_approval_url_post": {
+        "properties": {
+          "file_url": {
+            "type": "string",
+            "title": "File Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_url"
+        ],
+        "title": "Body_extract_approval_from_url_extract_approval_url_post"
+      },
+      "Body_parse_upload_parse_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "document_type_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Type Hint"
+          },
+          "include_enrichment": {
+            "type": "boolean",
+            "title": "Include Enrichment",
+            "default": false
+          },
+          "cross_check_balances": {
+            "type": "boolean",
+            "title": "Cross Check Balances",
+            "default": true
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_parse_upload_parse_upload_post"
+      },
+      "ByCategory": {
+        "properties": {
+          "cash_flow": {
+            "type": "number",
+            "title": "Cash Flow",
+            "default": 0.0
+          },
+          "revenue": {
+            "type": "number",
+            "title": "Revenue",
+            "default": 0.0
+          },
+          "debt": {
+            "type": "number",
+            "title": "Debt",
+            "default": 0.0
+          },
+          "expenses": {
+            "type": "number",
+            "title": "Expenses",
+            "default": 0.0
+          },
+          "identity": {
+            "type": "number",
+            "title": "Identity",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "title": "ByCategory"
+      },
+      "CashFlow": {
+        "properties": {
+          "starting_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starting Balance"
+          },
+          "ending_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ending Balance"
+          },
+          "total_inflows": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Inflows"
+          },
+          "total_outflows": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Outflows"
+          },
+          "net_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Change"
+          },
+          "daily_balances": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Daily Balances",
+            "default": {}
+          },
+          "min_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Balance"
+          },
+          "min_balance_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Balance Date"
+          },
+          "average_daily_balance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Daily Balance"
+          },
+          "ending_balance_trend": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ending Balance Trend"
+          },
+          "days_below_threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Below Threshold"
+          },
+          "negative_balance_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negative Balance Days"
+          },
+          "nsf_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nsf Count"
+          },
+          "nsf_count_30d": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nsf Count 30D"
+          },
+          "nsf_count_60d": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nsf Count 60D"
+          },
+          "nsf_count_90d": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nsf Count 90D"
+          },
+          "overdraft_events": {
+            "items": {
+              "$ref": "#/components/schemas/OverdraftEvent"
+            },
+            "type": "array",
+            "title": "Overdraft Events",
+            "default": []
+          },
+          "suspicious_transfers": {
+            "items": {
+              "$ref": "#/components/schemas/SuspiciousTransfer"
+            },
+            "type": "array",
+            "title": "Suspicious Transfers",
+            "default": []
+          },
+          "anomalies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Anomalies",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "CashFlow"
+      },
+      "Chargebacks": {
+        "properties": {
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "percent_of_revenue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Of Revenue"
+          }
+        },
+        "type": "object",
+        "title": "Chargebacks"
+      },
+      "ClassificationResult": {
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "title": "Document Type"
+          },
+          "subtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtype"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_type",
+          "confidence",
+          "method"
+        ],
+        "title": "ClassificationResult"
+      },
+      "ClassifyRequest": {
+        "properties": {
+          "file_url": {
+            "type": "string",
+            "title": "File Url"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name",
+            "default": "document.pdf"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_url"
+        ],
+        "title": "ClassifyRequest"
+      },
+      "ClassifyResponse": {
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "title": "Document Type"
+          },
+          "subtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtype"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_type",
+          "confidence",
+          "method"
+        ],
+        "title": "ClassifyResponse"
+      },
+      "Concentration": {
+        "properties": {
+          "top_counterparty_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Counterparty Percent"
+          },
+          "top_5_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top 5 Percent"
+          }
+        },
+        "type": "object",
+        "title": "Concentration"
+      },
+      "ConfidenceDetail": {
+        "properties": {
+          "overall": {
+            "type": "number",
+            "title": "Overall"
+          },
+          "text_quality": {
+            "type": "number",
+            "title": "Text Quality"
+          },
+          "table_extraction": {
+            "type": "number",
+            "title": "Table Extraction"
+          },
+          "template_match": {
+            "type": "number",
+            "title": "Template Match"
+          },
+          "by_category": {
+            "$ref": "#/components/schemas/ByCategory",
+            "default": {
+              "cash_flow": 0.0,
+              "revenue": 0.0,
+              "debt": 0.0,
+              "expenses": 0.0,
+              "identity": 0.0
+            }
+          },
+          "needs_human_review": {
+            "type": "boolean",
+            "title": "Needs Human Review",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "overall",
+          "text_quality",
+          "table_extraction",
+          "template_match"
+        ],
+        "title": "ConfidenceDetail"
+      },
+      "CreateJobResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/PresignedUpload"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "max_upload_bytes": {
+            "type": "integer",
+            "title": "Max Upload Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "upload",
+          "expires_in",
+          "max_upload_bytes"
+        ],
+        "title": "CreateJobResponse"
+      },
+      "Debt": {
+        "properties": {
+          "active_positions": {
+            "items": {
+              "$ref": "#/components/schemas/ActivePosition"
+            },
+            "type": "array",
+            "title": "Active Positions",
+            "default": []
+          },
+          "total_daily_debt_service": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Daily Debt Service"
+          },
+          "total_monthly_debt_service": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Monthly Debt Service"
+          },
+          "stacking_burden_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stacking Burden Pct"
+          },
+          "dscr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dscr"
+          },
+          "lien_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lien Flags",
+            "default": []
+          },
+          "anomalies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Anomalies",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "Debt"
+      },
+      "Document": {
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "subtype": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtype"
+          },
+          "page_count": {
+            "type": "integer",
+            "title": "Page Count",
+            "default": 0
+          },
+          "extraction_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Method"
+          },
+          "template_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Used"
+          }
+        },
+        "type": "object",
+        "title": "Document"
+      },
+      "EnrichRequest": {
+        "properties": {
+          "text_content": {
+            "type": "string",
+            "title": "Text Content"
+          },
+          "business_name": {
+            "type": "string",
+            "title": "Business Name"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "document_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text_content",
+          "business_name"
+        ],
+        "title": "EnrichRequest"
+      },
+      "ExpenseLine": {
+        "properties": {
+          "monthly_total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Total"
+          },
+          "counterparty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counterparty"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "frequency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency"
+          }
+        },
+        "type": "object",
+        "title": "ExpenseLine"
+      },
+      "Expenses": {
+        "properties": {
+          "payroll": {
+            "$ref": "#/components/schemas/ExpenseLine",
+            "default": {}
+          },
+          "rent": {
+            "$ref": "#/components/schemas/ExpenseLine",
+            "default": {}
+          },
+          "utilities": {
+            "$ref": "#/components/schemas/ExpenseLine",
+            "default": {}
+          },
+          "insurance": {
+            "$ref": "#/components/schemas/ExpenseLine",
+            "default": {}
+          },
+          "software_subscriptions": {
+            "$ref": "#/components/schemas/ExpenseLine",
+            "default": {}
+          },
+          "tax_payments": {
+            "$ref": "#/components/schemas/TaxPayments",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "title": "Expenses"
+      },
+      "ExtractedTable": {
+        "properties": {
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Headers"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page",
+          "headers",
+          "rows"
+        ],
+        "title": "ExtractedTable"
+      },
+      "FieldExtraction": {
+        "properties": {
+          "value": {
+            "title": "Value"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "confidence"
+        ],
+        "title": "FieldExtraction",
+        "description": "A single extracted field with its confidence score."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Identity": {
+        "properties": {
+          "account_holder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Holder Name"
+          },
+          "account_number_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Number Last4"
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "ein": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ein"
+          },
+          "consistency_check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistency Check"
+          }
+        },
+        "type": "object",
+        "title": "Identity"
+      },
+      "JobOptions": {
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "title": "File Name",
+            "default": "document.pdf"
+          },
+          "document_type_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Type Hint"
+          },
+          "include_enrichment": {
+            "type": "boolean",
+            "title": "Include Enrichment",
+            "default": false
+          },
+          "cross_check_balances": {
+            "type": "boolean",
+            "title": "Cross Check Balances",
+            "default": true
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          }
+        },
+        "type": "object",
+        "title": "JobOptions",
+        "description": "Parse options captured at job creation and replayed by the worker.\n\nMirrors `ParseRequest` (app/models/requests.py) minus `file_url` \u2014 the file\narrives via the presigned S3 upload instead."
+      },
+      "JobStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_UPLOAD",
+          "PROCESSING",
+          "COMPLETED",
+          "FAILED"
+        ],
+        "title": "JobStatus"
+      },
+      "JobStatusResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "processing_time_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Processing Time Ms"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParseResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "job_id",
+          "status",
+          "created_at"
+        ],
+        "title": "JobStatusResponse"
+      },
+      "McaPosition": {
+        "properties": {
+          "lender_name": {
+            "type": "string",
+            "title": "Lender Name"
+          },
+          "daily_debit": {
+            "type": "number",
+            "title": "Daily Debit"
+          },
+          "estimated_balance": {
+            "type": "number",
+            "title": "Estimated Balance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lender_name",
+          "daily_debit",
+          "estimated_balance"
+        ],
+        "title": "McaPosition"
+      },
+      "OverdraftEvent": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "amount"
+        ],
+        "title": "OverdraftEvent"
+      },
+      "ParseMetadata": {
+        "properties": {
+          "winning_tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winning Tier"
+          },
+          "tiers_attempted": {
+            "type": "integer",
+            "title": "Tiers Attempted",
+            "default": 0
+          },
+          "total_processing_time_ms": {
+            "type": "integer",
+            "title": "Total Processing Time Ms",
+            "default": 0
+          },
+          "bank_detected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Detected"
+          },
+          "template_used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Used"
+          },
+          "template_match_confidence": {
+            "type": "number",
+            "title": "Template Match Confidence",
+            "default": 0.0
+          },
+          "document_type_classified": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Type Classified"
+          },
+          "classification_confidence": {
+            "type": "number",
+            "title": "Classification Confidence",
+            "default": 0.0
+          },
+          "classification_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification Method"
+          },
+          "fields_extracted_count": {
+            "type": "integer",
+            "title": "Fields Extracted Count",
+            "default": 0
+          },
+          "fields_missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields Missing",
+            "default": []
+          },
+          "needs_human_review": {
+            "type": "boolean",
+            "title": "Needs Human Review",
+            "default": false
+          },
+          "gemini_tokens_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemini Tokens Used"
+          },
+          "gemini_cost_estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemini Cost Estimate"
+          }
+        },
+        "type": "object",
+        "title": "ParseMetadata",
+        "description": "Aggregate metadata about the full parse pipeline run."
+      },
+      "ParseRequest": {
+        "properties": {
+          "file_url": {
+            "type": "string",
+            "title": "File Url"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name",
+            "default": "document.pdf"
+          },
+          "document_type_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Type Hint"
+          },
+          "include_enrichment": {
+            "type": "boolean",
+            "title": "Include Enrichment",
+            "default": false
+          },
+          "cross_check_balances": {
+            "type": "boolean",
+            "title": "Cross Check Balances",
+            "default": true
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_url"
+        ],
+        "title": "ParseRequest"
+      },
+      "ParseResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Document"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Identity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Period"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cash_flow": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CashFlow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revenue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Revenue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "debt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Debt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expenses": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Expenses"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Validation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Summary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfidenceDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "extraction_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extraction Method"
+          },
+          "page_count": {
+            "type": "integer",
+            "title": "Page Count",
+            "default": 0
+          },
+          "text_content": {
+            "type": "string",
+            "title": "Text Content",
+            "default": ""
+          },
+          "tables": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedTable"
+            },
+            "type": "array",
+            "title": "Tables",
+            "default": []
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClassificationResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "processing_time_ms": {
+            "type": "integer",
+            "title": "Processing Time Ms",
+            "default": 0
+          },
+          "tier_logs": {
+            "items": {
+              "$ref": "#/components/schemas/TierLog"
+            },
+            "type": "array",
+            "title": "Tier Logs",
+            "default": []
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParseMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QualityResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "template_match": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Match"
+          },
+          "parsed_data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parsed Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ParseResponse",
+        "description": "Underwriter-focused parse response.\n\nBank statements populate the namespaces (`document`, `identity`, `period`,\n`cash_flow`, `revenue`, `debt`, `expenses`, `validation`, `confidence`).\n\nTax returns and MCA applications currently emit data via the legacy\n`parsed_data` dict; they get namespaced shapes in later phases."
+      },
+      "Period": {
+        "properties": {
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "type": "object",
+        "title": "Period"
+      },
+      "PresignedUpload": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Fields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "fields"
+        ],
+        "title": "PresignedUpload",
+        "description": "Presigned S3 POST: send `fields` plus the file (as `file`) to `url`."
+      },
+      "ProcessorDeposit": {
+        "properties": {
+          "processor": {
+            "type": "string",
+            "title": "Processor"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "transaction_count": {
+            "type": "integer",
+            "title": "Transaction Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "processor",
+          "total",
+          "transaction_count"
+        ],
+        "title": "ProcessorDeposit"
+      },
+      "QualityResult": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "overall_score": {
+            "type": "number",
+            "title": "Overall Score"
+          },
+          "processing_allowed": {
+            "type": "boolean",
+            "title": "Processing Allowed"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues",
+            "default": []
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed",
+          "overall_score",
+          "processing_allowed"
+        ],
+        "title": "QualityResult",
+        "description": "Pre-flight document quality assessment."
+      },
+      "Revenue": {
+        "properties": {
+          "gross_deposits": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gross Deposits"
+          },
+          "deposit_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Count"
+          },
+          "monthly_average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Average"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility"
+          },
+          "best_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Month"
+          },
+          "worst_month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Month"
+          },
+          "avg_transaction_size": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Transaction Size"
+          },
+          "processor_deposits": {
+            "items": {
+              "$ref": "#/components/schemas/ProcessorDeposit"
+            },
+            "type": "array",
+            "title": "Processor Deposits",
+            "default": []
+          },
+          "non_processor_inflows": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Non Processor Inflows"
+          },
+          "recurring_revenue_estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurring Revenue Estimate"
+          },
+          "chargebacks": {
+            "$ref": "#/components/schemas/Chargebacks",
+            "default": {}
+          },
+          "concentration": {
+            "$ref": "#/components/schemas/Concentration",
+            "default": {}
+          },
+          "seasonality_signal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seasonality Signal"
+          },
+          "anomalies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Anomalies",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "Revenue"
+      },
+      "ReviewItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "bank_detected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bank Detected"
+          },
+          "discrepancy": {
+            "type": "number",
+            "title": "Discrepancy"
+          },
+          "expected_ending": {
+            "type": "number",
+            "title": "Expected Ending"
+          },
+          "actual_ending": {
+            "type": "number",
+            "title": "Actual Ending"
+          },
+          "parsed_data_snapshot": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parsed Data Snapshot"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "file_name",
+          "discrepancy",
+          "expected_ending",
+          "actual_ending",
+          "parsed_data_snapshot"
+        ],
+        "title": "ReviewItem"
+      },
+      "Summary": {
+        "properties": {
+          "narrative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narrative"
+          },
+          "key_concerns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Key Concerns",
+            "default": []
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strengths",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "Summary",
+        "description": "Free-text + structured underwriter narrative.\n\nFree-text fields are dangerous in a structured API \u2014 consumers tend to\nparse them and the wording becomes load-bearing. `key_concerns` and\n`strengths` give callers structured handles up front so the narrative\ncan be the human-readable layer instead of the API contract."
+      },
+      "SuspiciousTransfer": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "amount"
+        ],
+        "title": "SuspiciousTransfer"
+      },
+      "TaxPayments": {
+        "properties": {
+          "federal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Federal"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "last_seen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen"
+          }
+        },
+        "type": "object",
+        "title": "TaxPayments"
+      },
+      "TierLog": {
+        "properties": {
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "tier_order": {
+            "type": "integer",
+            "title": "Tier Order"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          },
+          "text_char_count": {
+            "type": "integer",
+            "title": "Text Char Count",
+            "default": 0
+          },
+          "table_count": {
+            "type": "integer",
+            "title": "Table Count",
+            "default": 0
+          },
+          "confidence_score": {
+            "type": "number",
+            "title": "Confidence Score",
+            "default": 0.0
+          },
+          "processing_time_ms": {
+            "type": "integer",
+            "title": "Processing Time Ms",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier",
+          "tier_order",
+          "status"
+        ],
+        "title": "TierLog",
+        "description": "Log entry for a single extraction tier attempt."
+      },
+      "TransferFlag": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "amount"
+        ],
+        "title": "TransferFlag"
+      },
+      "Validation": {
+        "properties": {
+          "balance_check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Check"
+          },
+          "expected_ending": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Ending"
+          },
+          "actual_ending": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Ending"
+          },
+          "discrepancy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discrepancy"
+          }
+        },
+        "type": "object",
+        "title": "Validation"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
