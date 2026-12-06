@@ -3,64 +3,51 @@ import { Container } from './ui/Container'
 import { SectionHeader } from './ui/SectionHeader'
 import { comparison } from '../content'
 
-function StatusCell({ value, delay = 0 }: { value: boolean | string; delay?: number }) {
+type Cell = boolean | 'partial'
+
+function StatusCell({ value }: { value: Cell }) {
   if (value === true) {
     return (
-      <span
-        className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[rgba(22,163,74,0.08)] animate-[status-pop_0.4s_ease-out_both]"
-        style={{ animationDelay: `${delay}ms` }}
-      >
-        <Check size={14} strokeWidth={2.5} className="text-[var(--accent-success)]" />
+      <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[var(--success-wash)]">
+        <Check size={14} strokeWidth={2.5} aria-hidden="true" className="text-[var(--accent-success)]" />
+        <span className="sr-only">Yes</span>
       </span>
     )
   }
   if (value === 'partial') {
     return (
-      <span
-        className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg)] animate-[status-pop_0.4s_ease-out_both]"
-        style={{ animationDelay: `${delay}ms` }}
-      >
-        <Minus size={14} strokeWidth={2.5} className="text-[var(--text-tertiary)]" />
+      <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-sunken)]">
+        <Minus size={14} strokeWidth={2.5} aria-hidden="true" className="text-[var(--text-tertiary)]" />
+        <span className="sr-only">Partial</span>
       </span>
     )
   }
   return (
-    <span
-      className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[rgba(220,38,38,0.08)] animate-[status-pop_0.4s_ease-out_both]"
-      style={{ animationDelay: `${delay}ms` }}
-    >
-      <X size={14} strokeWidth={2.5} className="text-[var(--accent-error)]" />
+    <span className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-[var(--error-wash)]">
+      <X size={14} strokeWidth={2.5} aria-hidden="true" className="text-[var(--accent-error)]" />
+      <span className="sr-only">No</span>
     </span>
   )
 }
 
 export function ComparisonTable() {
   return (
-    <section className="border-t border-[var(--border)] py-20 md:py-30">
+    <section aria-labelledby="comparison-heading" className="border-t border-[var(--border)] py-20 md:py-28">
       <Container>
-        <SectionHeader
-          eyebrow={comparison.eyebrow}
-          heading={comparison.headline}
-        />
+        <SectionHeader id="comparison-heading" eyebrow={comparison.eyebrow} heading={comparison.headline} />
 
-        <div className="mt-12 rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-          {/* Browser title bar */}
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--border)] bg-[var(--bg)]">
-            <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
-            <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
-            <span className="h-3 w-3 rounded-full bg-[#28C840]" />
-          </div>
-
-          <div className="overflow-x-auto px-6 py-4">
-          <table className="w-full text-sm">
+        <div className="relative mt-12 overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)]">
+          <table className="w-full min-w-[560px] text-sm">
+            <caption className="sr-only">Ledger compared with generic OCR and LLM-only extraction</caption>
             <thead>
-              <tr className="border-b border-[var(--border)]">
+              <tr className="border-b border-[var(--border)] bg-[var(--surface-sunken)]">
                 {comparison.headers.map((header, i) => (
                   <th
                     key={header}
-                    className={`pb-3 text-xs font-medium uppercase tracking-wider text-[var(--text-tertiary)] ${
-                      i === 0 ? 'text-left' : 'text-center'
-                    } ${i === 1 ? 'text-[var(--text-primary)]' : ''}`}
+                    scope="col"
+                    className={`px-6 py-3 text-xs font-medium uppercase tracking-wider ${
+                      i === 0 ? 'text-left text-[var(--text-tertiary)]' : 'text-center'
+                    } ${i === 1 ? 'text-[var(--text-primary)]' : 'text-[var(--text-tertiary)]'}`}
                   >
                     {header}
                   </th>
@@ -68,38 +55,26 @@ export function ComparisonTable() {
               </tr>
             </thead>
             <tbody>
-              {comparison.rows.map((row, i) => (
-                <tr key={row.feature} className="border-b border-[var(--border)]">
-                  <td className="py-4 pr-4 text-[var(--text-primary)]">{row.feature}</td>
-                  <td className="py-4 text-center">
-                    <StatusCell value={row.ledger} delay={i * 80} />
+              {comparison.rows.map((row) => (
+                <tr key={row.feature} className="border-b border-[var(--border)] last:border-b-0">
+                  <th scope="row" className="px-6 py-4 text-left font-normal text-[var(--text-primary)]">
+                    {row.feature}
+                  </th>
+                  <td className="px-6 py-4 text-center">
+                    <StatusCell value={row.ledger} />
                   </td>
-                  <td className="py-4 text-center">
-                    <StatusCell value={row.ocr} delay={i * 80 + 30} />
+                  <td className="px-6 py-4 text-center">
+                    <StatusCell value={row.ocr} />
                   </td>
-                  <td className="py-4 text-center">
-                    <StatusCell value={row.llm} delay={i * 80 + 60} />
+                  <td className="px-6 py-4 text-center">
+                    <StatusCell value={row.llm} />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          </div>
         </div>
       </Container>
-
-      <style>{`
-        @keyframes status-pop {
-          from {
-            opacity: 0;
-            transform: scale(0.5);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-      `}</style>
     </section>
   )
 }

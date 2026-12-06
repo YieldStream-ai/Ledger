@@ -1,95 +1,91 @@
-import { Landmark } from 'lucide-react'
+import { useState } from 'react'
+import { Landmark, Pause, Play } from 'lucide-react'
+import { clsx } from 'clsx'
+import { SmartLink } from './ui/SmartLink'
 import { templateCoverage } from '../content'
 
-const allBanks = templateCoverage.banks
+const banks = templateCoverage.banks
 
 export function TemplateCoverage() {
-  return (
-    <section id="templates" className="py-16 md:py-20">
-      <div className="mx-auto w-full max-w-[1440px] px-6 md:px-16">
-        <div className="flex flex-col md:flex-row md:items-center md:h-[180px] overflow-hidden">
+  const [paused, setPaused] = useState(false)
+  const playState = paused ? '[animation-play-state:paused]' : 'group-hover:[animation-play-state:paused]'
 
-          {/* Left: White Panel with slanted right edge */}
+  return (
+    <section id="templates" aria-labelledby="templates-heading" className="py-12 md:py-16">
+      <div className="mx-auto w-full max-w-[1440px] px-6 md:px-16">
+        <div className="flex flex-col overflow-hidden md:h-[180px] md:flex-row md:items-center">
           <div
-            className="relative z-10 w-full md:w-[360px] shrink-0 bg-[var(--surface)] px-8 py-6"
-            style={{ clipPath: 'polygon(0 0, calc(100% - 80px) 0, 100% 100%, 0 100%)' }}
+            className="relative z-10 w-full shrink-0 bg-[var(--surface)] px-8 py-6 md:w-[380px] md:[clip-path:polygon(0_0,calc(100%-80px)_0,100%_100%,0_100%)]"
           >
             <div className="flex items-center gap-2">
-              <Landmark size={14} className="text-[var(--text-tertiary)]" />
-              <span className="font-[var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.15em] text-[var(--text-tertiary)]">
-                BANK TEMPLATES
+              <Landmark size={14} aria-hidden="true" className="text-[var(--text-tertiary)]" />
+              <span className="font-[var(--font-mono)] text-[11px] font-semibold uppercase tracking-[0.15em] text-[var(--text-tertiary)]">
+                Bank templates
               </span>
             </div>
-            <div className="mt-3">
-              <p className="text-xl font-semibold text-[var(--text-primary)] leading-snug">
-                Multiple templates.
-              </p>
-              <p className="text-xl font-semibold text-[var(--text-primary)] leading-snug">
-                4,200+ institutions.
-              </p>
-            </div>
-            <a
-              href={templateCoverage.fallbackCTA.href}
-              className="mt-3 inline-block text-xs text-[var(--text-tertiary)] underline underline-offset-2 transition-colors hover:text-[var(--accent-success)]"
+            <h2 id="templates-heading" className="mt-3 text-xl font-semibold leading-snug text-[var(--text-primary)]">
+              {templateCoverage.headline[0]}
+              <br />
+              {templateCoverage.headline[1]}
+            </h2>
+            <SmartLink
+              href={templateCoverage.cta.href}
+              className="mt-3 inline-block text-xs text-[var(--text-secondary)] underline underline-offset-2 transition-colors hover:text-[var(--text-primary)]"
             >
-              Request a template &rarr;
-            </a>
+              {templateCoverage.cta.label} <span aria-hidden="true">&rarr;</span>
+            </SmartLink>
           </div>
 
-          {/* Right: Marquee Strip */}
-          <div className="relative mt-4 md:mt-0 md:-ml-4 flex-1 overflow-hidden">
-            {/* Left gradient fade — pills emerge */}
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            className="order-last mt-2 inline-flex items-center gap-1 self-end rounded px-2 py-1 text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)] motion-reduce:hidden md:mt-0 md:ml-2"
+          >
+            {paused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
+            {paused ? 'Play' : 'Pause'}
+            <span className="sr-only"> bank logo animation</span>
+          </button>
+
+          {/* Screen readers get a plain list; the marquee is decorative. */}
+          <ul className="sr-only">
+            {banks.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+
+          <div aria-hidden="true" className="relative mt-4 flex-1 overflow-hidden md:-ml-4 md:mt-0">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-32 bg-gradient-to-r from-[var(--bg)] to-transparent" />
-            {/* Right gradient fade — pills dissolve out */}
             <div className="pointer-events-none absolute inset-y-0 right-0 z-[5] w-32 bg-gradient-to-r from-transparent to-[var(--bg)]" />
 
-            {/* Row 1 — scrolls left-to-right */}
             <div className="group">
-              <div className="flex gap-4 animate-[marquee-right_40s_linear_infinite] group-hover:[animation-play-state:paused]">
-                {[...allBanks, ...allBanks].map((bank, i) => (
-                  <BankChip key={`r1-${i}`} name={bank.name} accuracy={bank.accuracy} />
+              <div className={clsx('flex w-max gap-4 animate-[marquee-right_50s_linear_infinite]', playState)}>
+                {[...banks, ...banks].map((bank, i) => (
+                  <BankChip key={`r1-${i}`} name={bank} />
                 ))}
               </div>
             </div>
-
-            {/* Row 2 — scrolls right-to-left */}
             <div className="group mt-4">
-              <div className="flex gap-4 animate-[marquee-left_40s_linear_infinite] group-hover:[animation-play-state:paused]">
-                {[...allBanks.slice().reverse(), ...allBanks.slice().reverse()].map((bank, i) => (
-                  <BankChip key={`r2-${i}`} name={bank.name} accuracy={bank.accuracy} />
+              <div className={clsx('flex w-max gap-4 animate-[marquee-left_50s_linear_infinite]', playState)}>
+                {[...banks].reverse().concat([...banks].reverse()).map((bank, i) => (
+                  <BankChip key={`r2-${i}`} name={bank} />
                 ))}
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes marquee-left {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-        @keyframes marquee-right {
-          from { transform: translateX(-50%); }
-          to   { transform: translateX(0); }
-        }
-      `}</style>
     </section>
   )
 }
 
-function BankChip({ name, accuracy }: { name: string; accuracy: string }) {
+function BankChip({ name }: { name: string }) {
   return (
     <div className="flex flex-shrink-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5">
-      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F4F4F5] font-[var(--font-mono)] text-[8px] font-semibold text-[var(--text-secondary)]">
+      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--surface-sunken)] font-[var(--font-mono)] text-[9px] font-semibold text-[var(--text-secondary)]">
         {name.slice(0, 2).toUpperCase()}
       </div>
-      <span className="text-xs font-medium text-[var(--text-primary)] whitespace-nowrap">
-        {name}
-      </span>
-      <span className="font-[var(--font-mono)] text-[10px] text-[var(--accent-success)] whitespace-nowrap">
-        {accuracy}
-      </span>
+      <span className="whitespace-nowrap text-xs font-medium text-[var(--text-primary)]">{name}</span>
     </div>
   )
 }

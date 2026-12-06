@@ -4,28 +4,27 @@ import { finalCTA } from '../content'
 
 export function FinalCTA() {
   return (
-    <section className="bg-[#F4F4F5] py-20 md:py-28">
+    <section aria-labelledby="cta-heading" className="bg-[var(--accent)] py-20 text-white md:py-28">
       <Container className="text-center">
-        <h2 className="text-[clamp(1.5rem,4vw,2.5rem)] font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+        <h2 id="cta-heading" className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-tight tracking-[-0.02em]">
           {finalCTA.headline}
         </h2>
-        <p className="mx-auto mt-4 max-w-md text-lg text-[var(--text-secondary)]">
-          {finalCTA.subheadline}
-        </p>
+        <p className="mx-auto mt-4 max-w-md text-lg text-[#d1d5db]">{finalCTA.subheadline}</p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button href={finalCTA.primaryCTA.href} size="lg">
+          <Button href={finalCTA.primaryCTA.href} variant="inverse" size="lg">
             {finalCTA.primaryCTA.label}
           </Button>
-          <Button href={finalCTA.secondaryCTA.href} variant="secondary" size="lg">
+          <Button
+            href={finalCTA.secondaryCTA.href}
+            variant="inverseOutline"
+            size="lg"
+          >
             {finalCTA.secondaryCTA.label}
           </Button>
-        </div>
-
-        <div className="mt-8">
-          <code className="rounded-md bg-[var(--code-bg)] px-4 py-2 font-[var(--font-mono)] text-sm text-[#A1A1AA]">
-            {finalCTA.installLine}
-          </code>
+          <Button href={finalCTA.tertiaryCTA.href} variant="inverseGhost" size="lg">
+            {finalCTA.tertiaryCTA.label} <span aria-hidden="true">&rarr;</span>
+          </Button>
         </div>
       </Container>
     </section>
