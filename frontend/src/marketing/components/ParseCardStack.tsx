@@ -5,22 +5,22 @@ const cards = [
     bank: 'Wells Fargo',
     period: 'Jan 2024',
     endingBalance: '$8,241.90',
-    confidence: '98.7%',
-    template: 'wells_fargo_v2',
+    confidence: '0.96',
+    template: 'wells_fargo',
   },
   {
     bank: 'Bank of America',
     period: 'Feb 2024',
     endingBalance: '$21,340.55',
-    confidence: '99.1%',
-    template: 'bofa_checking_v3',
+    confidence: '0.97',
+    template: 'bofa',
   },
   {
-    bank: 'JPMorgan Chase',
+    bank: 'Chase',
     period: 'Mar 2024',
     endingBalance: '$14,892.37',
-    confidence: '99.4%',
-    template: 'chase_checking_v3',
+    confidence: '0.97',
+    template: 'chase',
   },
 ]
 
@@ -47,15 +47,22 @@ const underwritingRows = [
 
 export function ParseCardStack() {
   return (
-    <div className="relative w-full h-full min-h-[600px] lg:min-h-[640px]">
+    <figure
+      aria-label="Sample parse result for a Chase checking statement (illustrative values)"
+      className="relative m-0 h-[640px] w-full lg:h-full lg:min-h-[640px]"
+    >
       {/* Gradient backdrop */}
       <div
-        className="absolute inset-0 rounded-2xl"
+        className="absolute inset-0 rounded-[var(--radius-lg)]"
         style={{
           background:
             'linear-gradient(135deg, #1f2937 0%, #111827 60%, #0f172a 100%)',
         }}
       />
+
+      <figcaption className="absolute bottom-3 left-0 right-0 z-10 text-center font-[var(--font-mono)] text-[11px] text-[#c8c7c2]">
+        Sample output · illustrative values
+      </figcaption>
 
       {/* Card stack */}
       <div className="relative flex h-full items-center justify-center p-8 md:p-10 lg:p-12">
@@ -107,7 +114,7 @@ export function ParseCardStack() {
                 {isTop ? (
                   <>
                     {/* Validation status bar */}
-                    <div className="mt-4 flex items-center justify-between rounded-lg bg-[rgba(22,163,74,0.07)] px-3 py-2">
+                    <div className="mt-4 flex items-center justify-between rounded-lg bg-[var(--success-wash)] px-3 py-2">
                       <div className="flex items-center gap-1.5">
                         <CheckCircle className="h-3.5 w-3.5 text-[var(--accent-success)]" />
                         <span className="text-xs font-medium text-[var(--accent-success)]">
@@ -207,7 +214,7 @@ export function ParseCardStack() {
           )
         })}
       </div>
-    </div>
+    </figure>
   )
 }
 

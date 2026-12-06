@@ -5,22 +5,19 @@ import { metrics } from '../content'
 
 export function AccuracyMetrics() {
   return (
-    <section className="border-t border-[var(--border)] py-20 md:py-30">
+    <section aria-labelledby="metrics-heading" className="border-t border-[var(--border)] py-20 md:py-28">
       <Container>
-        <SectionHeader
-          eyebrow={metrics.eyebrow}
-          heading={metrics.headline}
-        />
+        <SectionHeader id="metrics-heading" eyebrow={metrics.eyebrow} heading={metrics.headline} />
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {metrics.items.map((item) => (
-            <MetricCard key={item.label} value={item.value} label={item.label} />
+            <li key={item.label}>
+              <MetricCard value={item.value} label={item.label} placeholder={item.placeholder} />
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <p className="mt-8 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-          {metrics.description}
-        </p>
+        <p className="mt-8 max-w-2xl text-[0.9375rem] leading-relaxed text-[var(--text-secondary)]">{metrics.description}</p>
       </Container>
     </section>
   )

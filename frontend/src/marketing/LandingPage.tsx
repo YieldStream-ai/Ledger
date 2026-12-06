@@ -1,6 +1,5 @@
 import { Nav } from './components/Nav'
 import { Hero } from './components/Hero'
-import { TrustBar } from './components/TrustBar'
 import { FeaturesGrid } from './components/FeaturesGrid'
 import { HowItWorks } from './components/HowItWorks'
 import { TemplateCoverage } from './components/TemplateCoverage'
@@ -18,7 +17,6 @@ export function LandingPage() {
       <main>
         <Hero />
         <TemplateCoverage />
-        <TrustBar />
         <FeaturesGrid />
         <HowItWorks />
         <AccuracyMetrics />

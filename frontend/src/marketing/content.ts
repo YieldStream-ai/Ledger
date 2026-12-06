@@ -1,188 +1,210 @@
+/**
+ * Marketing copy — single source of truth for the homepage.
+ *
+ * Rule: every claim here must be backed by the code in `app/` or be marked
+ * `placeholder: true` (rendered with a visible "Placeholder" label).
+ * See docs/landing-page-plan.md → Open questions.
+ */
+
+/** Where "Contact sales" goes. Placeholder route until a real destination is chosen. */
+export const CONTACT_SALES_HREF = '/contact'
+
+/** Example API host used in code samples. Placeholder — confirm the production host. */
+export const API_HOST = 'https://api.ledger.example.com'
+
 export const nav = {
   links: [
-    { label: "Product", href: "#features" },
-    { label: "Docs", href: "/docs" },
-    { label: "Pricing", href: "#pricing" },
-    { label: "Changelog", href: "/changelog" },
-    { label: "Blog", href: "/blog" },
+    { label: 'Product', href: '/#features' },
+    { label: 'Docs', href: '/docs' },
+    { label: 'Changelog', href: '/changelog' },
+    { label: 'Security', href: '/#security' },
+    { label: 'Pricing', href: '/#pricing' },
   ],
-};
+}
 
 export const hero = {
-  eyebrow: "DOCUMENT INTELLIGENCE API",
-  headline: "Structured financial data from any bank statement.",
+  eyebrow: 'Document intelligence for lenders',
+  headline: 'Bank statements in. Underwriting decisions out.',
   subheadline:
-    "Bank statements in. Decision-ready data out. Production-grade extraction with balance reconciliation, 25+ risk indicators, and multiple templates — built for fintechs that underwrite at scale.",
-  primaryCTA: { label: "Try the demo", href: "/app" },
-  secondaryCTA: { label: "Read the docs", href: "/docs" },
-  curlExample:
-    'curl -X POST api.ledger.yieldstream.io/v1/parse \\\n  -H "Authorization: Bearer $LEDGER_API_KEY" \\\n  -F file=@statement.pdf',
-};
+    'Ledger extracts structured data from bank statements, tax returns and MCA documents, reconciles every balance, and computes 25+ risk indicators in a single API call.',
+  primaryCTA: { label: 'Try the demo', href: '/app' },
+  secondaryCTA: { label: 'Contact sales', href: CONTACT_SALES_HREF },
+  curlExample: `curl -X POST ${API_HOST}/parse/upload \\\n  -F file=@statement.pdf \\\n  -F include_enrichment=true`,
+}
 
-export const trustBar = {
-  metrics: [
-    { value: "99.2%", label: "Extraction accuracy" },
-    { value: "<12s", label: "Avg parse time" },
-    { value: "14", label: "Bank templates" },
+export const logoStrip = {
+  label: 'Trusted by underwriting teams at',
+  slots: 6,
+}
+
+/** Mirrors app/parsers/bank/*.py — 13 bank-specific templates + generic fallback. */
+export const templateCoverage = {
+  banks: [
+    'Chase',
+    'Bank of America',
+    'Wells Fargo',
+    'Capital One',
+    'US Bank',
+    'PNC',
+    'Truist',
+    'TD Bank',
+    'Citizens Bank',
+    'Fifth Third Bank',
+    'Regions',
+    'BMO Harris',
+    'Navy Federal Credit Union',
   ],
-};
+  headline: ['13 bank-specific templates.', 'A generic parser for the rest.'],
+  cta: { label: 'See supported documents', href: '/docs/supported-documents' },
+}
+
+/** Mirrors the README pipeline and app/routes/parse.py::process_pdf. */
+export const architecture = {
+  eyebrow: 'How Ledger works',
+  headline: 'A five-stage pipeline, traced end to end.',
+  subheadline:
+    'Every request runs the same deterministic pipeline. Each stage is timed and logged, so you can see exactly how a number was produced.',
+  stages: [
+    {
+      name: 'Quality gate',
+      detail: 'Blur, contrast, resolution and cropping checks reject unreadable documents before extraction.',
+    },
+    {
+      name: 'Extraction',
+      detail: 'Four tiers escalate automatically: pdfplumber → PyMuPDF → Tesseract OCR → LlamaParse.',
+    },
+    {
+      name: 'Classification',
+      detail: 'Keyword and structural rules first; an LLM is used only when confidence is below 0.5.',
+    },
+    {
+      name: 'Parsing',
+      detail: 'Bank-specific templates, tax forms (1120, 1120S, 1065, Schedule C, 1040) and MCA documents.',
+    },
+    {
+      name: 'Enrichment',
+      detail: 'Revenue trends, average daily balance, NSF windows, debt stacking and DSCR.',
+    },
+  ],
+  output: 'ParseResponse',
+}
 
 export const features = [
   {
-    icon: "Layers",
-    title: "Multi-tier parsing pipeline",
+    icon: 'Layers',
+    title: 'Bank-specific templates',
     description:
-      "Template registry matches Chase, Bank of America, Wells Fargo, and 11 more. Falls back to generic LLM extraction with full traceability.",
+      'Templates for 13 major banks are scored against each statement. Anything else falls through to a generic parser, with the match recorded in the response.',
   },
   {
-    icon: "Scale",
-    title: "Balance reconciliation",
+    icon: 'Scale',
+    title: 'Balance reconciliation',
     description:
-      "Every parse cross-checks: starting balance + credits \u2212 debits = ending balance. Discrepancies flagged automatically.",
+      'Every statement is cross-checked: opening balance + credits − debits = closing balance. Mismatches are flagged in the validation block.',
   },
   {
-    icon: "Target",
-    title: "Field-level confidence",
+    icon: 'Target',
+    title: 'Confidence scoring',
     description:
-      "Every extracted field returns a confidence score. Set thresholds, route low-confidence parses to human review.",
+      'Responses include overall and per-category confidence. Low-confidence parses set needs_human_review so you can route them to a person.',
   },
   {
-    icon: "ShieldAlert",
-    title: "Risk enrichment",
+    icon: 'ShieldAlert',
+    title: 'Risk enrichment',
     description:
-      "25+ indicators including NSF events, MCA stacking, daily debit patterns, revenue smoothing, and average daily balance trends.",
+      '25+ indicators including NSF counts across 30/60/90-day windows, MCA stacking burden, DSCR, revenue trend and volatility.',
   },
   {
-    icon: "EyeOff",
-    title: "PII redaction",
+    icon: 'ScanLine',
+    title: 'Quality gate',
     description:
-      "Privacy Shield mode redacts names, addresses, account numbers while preserving financial structure.",
+      'Blurry, low-contrast, low-resolution or badly cropped documents are rejected up front with a reason, so bad inputs never become bad data.',
   },
   {
-    icon: "FileStack",
-    title: "Multi-file stitching",
+    icon: 'Clock',
+    title: 'Async jobs for large files',
     description:
-      "Upload three monthly statements, get one unified 90-day view with deduplication and gap detection.",
+      'Create a job, upload directly to S3 with a presigned URL, and poll for the result. Built for documents beyond API Gateway limits.',
   },
-];
+]
 
 export const howItWorks = {
-  eyebrow: "DEVELOPER EXPERIENCE",
-  headline: "One API call. Structured ledger data.",
+  eyebrow: 'Developer experience',
+  headline: 'One API call. Structured ledger data.',
   tabs: [
     {
-      label: "cURL",
-      language: "bash",
-      code: `curl -X POST https://api.ledger.yieldstream.io/parse \\
-  -H "Authorization: Bearer $LEDGER_API_KEY" \\
+      label: 'cURL',
+      language: 'bash',
+      code: `curl -X POST ${API_HOST}/parse \\
   -H "Content-Type: application/json" \\
   -d '{
-    "file_url": "https://files.example.com/chase_march_2024.pdf",
-    "file_name": "chase_march_2024.pdf",
+    "file_url": "https://files.example.com/statement.pdf",
+    "file_name": "statement.pdf",
     "cross_check_balances": true,
     "include_enrichment": true
   }'`,
     },
     {
-      label: "Python",
-      language: "python",
+      label: 'Python',
+      language: 'python',
       code: `import requests
 
 resp = requests.post(
-    "https://api.ledger.yieldstream.io/parse",
-    headers={"Authorization": f"Bearer {LEDGER_API_KEY}"},
+    "${API_HOST}/parse",
     json={
-        "file_url": "https://files.example.com/chase_march_2024.pdf",
-        "file_name": "chase_march_2024.pdf",
+        "file_url": "https://files.example.com/statement.pdf",
+        "file_name": "statement.pdf",
         "cross_check_balances": True,
         "include_enrichment": True,
     },
 )
 
 result = resp.json()
-print(result["cash_flow"]["ending_balance"])   # 14892.37
-print(result["validation"]["balance_check"])   # "passed"
-print(result["confidence"]["overall"])         # 0.994`,
+print(result["cash_flow"]["ending_balance"])
+print(result["validation"]["balance_check"])   # "passed" | "failed" | "skipped"
+print(result["confidence"]["needs_human_review"])`,
     },
     {
-      label: "Node",
-      language: "javascript",
-      code: `const resp = await fetch('https://api.ledger.yieldstream.io/parse', {
+      label: 'Node',
+      language: 'javascript',
+      code: `const resp = await fetch('${API_HOST}/parse', {
   method: 'POST',
-  headers: {
-    Authorization: \`Bearer \${process.env.LEDGER_API_KEY}\`,
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
-    file_url: 'https://files.example.com/chase_march_2024.pdf',
-    file_name: 'chase_march_2024.pdf',
+    file_url: 'https://files.example.com/statement.pdf',
+    file_name: 'statement.pdf',
     cross_check_balances: true,
     include_enrichment: true,
   }),
 });
 
 const result = await resp.json();
-console.log(result.cash_flow.ending_balance);  // 14892.37
-console.log(result.validation.balance_check);  // "passed"
-console.log(result.confidence.overall);        // 0.994`,
-    },
-    {
-      label: "Go",
-      language: "go",
-      code: `package main
-
-import (
-    "bytes"
-    "encoding/json"
-    "net/http"
-)
-
-func main() {
-    body, _ := json.Marshal(map[string]any{
-        "file_url":             "https://files.example.com/chase_march_2024.pdf",
-        "file_name":            "chase_march_2024.pdf",
-        "cross_check_balances": true,
-        "include_enrichment":   true,
-    })
-
-    req, _ := http.NewRequest("POST",
-        "https://api.ledger.yieldstream.io/parse",
-        bytes.NewReader(body))
-    req.Header.Set("Authorization", "Bearer "+apiKey)
-    req.Header.Set("Content-Type", "application/json")
-
-    resp, _ := http.DefaultClient.Do(req)
-    defer resp.Body.Close()
-}`,
+console.log(result.cash_flow.ending_balance);
+console.log(result.validation.balance_check);   // "passed" | "failed" | "skipped"
+console.log(result.confidence.needs_human_review);`,
     },
   ],
+  responseNote: 'Sample response — illustrative values.',
   responsePreview: `{
   "status": "succeeded",
   "document": {
     "type": "bank_statement",
-    "subtype": "checking",
     "page_count": 6,
     "extraction_method": "pdfplumber",
-    "template_used": "chase_checking_v3"
+    "template_used": "chase"
   },
   "period": { "start": "2024-03-01", "end": "2024-03-31" },
   "identity": {
     "account_holder_name": "ACME LOGISTICS LLC",
-    "account_number_last4": "4821",
-    "business_name": "ACME LOGISTICS LLC",
-    "consistency_check": "passed"
+    "account_number_last4": "4821"
   },
   "cash_flow": {
     "starting_balance": 12450.82,
     "ending_balance": 14892.37,
     "total_inflows": 8920.00,
     "total_outflows": 6478.45,
-    "net_change": 2441.55,
     "average_daily_balance": 13420.15,
-    "min_balance": 9134.20,
-    "ending_balance_trend": "growing",
-    "nsf_count": 0,
-    "negative_balance_days": 0
+    "nsf_count": 0
   },
   "validation": {
     "balance_check": "passed",
@@ -191,7 +213,7 @@ func main() {
     "discrepancy": 0.00
   },
   "confidence": {
-    "overall": 0.994,
+    "overall": 0.97,
     "needs_human_review": false
   }
 }`,
@@ -200,17 +222,14 @@ func main() {
   "error": null,
   "document": {
     "type": "bank_statement",
-    "subtype": "checking",
     "page_count": 6,
     "extraction_method": "pdfplumber",
-    "template_used": "chase_checking_v3"
+    "template_used": "chase"
   },
   "identity": {
     "account_holder_name": "ACME LOGISTICS LLC",
     "account_number_last4": "4821",
     "business_name": "ACME LOGISTICS LLC",
-    "address": "1420 W INDUSTRIAL BLVD, DALLAS TX 75207",
-    "ein": "47-2918334",
     "consistency_check": "passed"
   },
   "period": { "start": "2024-03-01", "end": "2024-03-31" },
@@ -221,64 +240,27 @@ func main() {
     "total_outflows": 6478.45,
     "net_change": 2441.55,
     "min_balance": 9134.20,
-    "min_balance_date": "2024-03-18",
     "average_daily_balance": 13420.15,
     "ending_balance_trend": "growing",
-    "days_below_threshold": 0,
     "negative_balance_days": 0,
     "nsf_count": 0,
     "nsf_count_30d": 0,
     "nsf_count_60d": 0,
-    "nsf_count_90d": 1,
-    "overdraft_events": [],
-    "suspicious_transfers": [],
-    "anomalies": []
+    "nsf_count_90d": 1
   },
   "revenue": {
     "gross_deposits": 8920.00,
     "deposit_count": 47,
-    "monthly_average": 8740.50,
     "trend": "growing",
-    "volatility": 0.18,
-    "best_month": 9420.10,
-    "worst_month": 7890.40,
-    "avg_transaction_size": 189.79,
-    "processor_deposits": [
-      { "processor": "Stripe",  "total": 4210.55, "transaction_count": 22 },
-      { "processor": "Square",  "total": 2890.20, "transaction_count": 18 }
-    ],
-    "non_processor_inflows": 1819.25,
-    "recurring_revenue_estimate": 6200.00,
-    "chargebacks": { "count": 1, "total": 89.00, "percent_of_revenue": 0.01 },
-    "concentration": { "top_counterparty_percent": 0.31, "top_5_percent": 0.62 },
-    "seasonality_signal": "stable",
-    "anomalies": []
+    "volatility": 0.18
   },
   "debt": {
     "active_positions": [
-      {
-        "type": "term_loan",
-        "lender_name": "Bluevine",
-        "daily_debit": null,
-        "monthly_payment": 482.10,
-        "estimated_balance": 14200.00,
-        "first_seen": "2023-11-04"
-      }
+      { "type": "term_loan", "lender_name": "Bluevine", "monthly_payment": 482.10 }
     ],
-    "total_daily_debt_service": 0.00,
     "total_monthly_debt_service": 482.10,
     "stacking_burden_pct": 0.054,
-    "dscr": 5.06,
-    "lien_flags": [],
-    "anomalies": []
-  },
-  "expenses": {
-    "payroll":               { "monthly_total": 3120.00, "counterparty": "Gusto",     "provider": "Gusto",   "frequency": "biweekly" },
-    "rent":                  { "monthly_total": 1850.00, "counterparty": "RIVERSIDE PROP MGMT", "provider": null, "frequency": "monthly" },
-    "utilities":             { "monthly_total": 312.45,  "counterparty": "ONCOR",     "provider": null,      "frequency": "monthly" },
-    "insurance":             { "monthly_total": 218.00,  "counterparty": "NEXT INS",  "provider": "Next Insurance", "frequency": "monthly" },
-    "software_subscriptions":{ "monthly_total": 184.20,  "counterparty": null,        "provider": null,      "frequency": "monthly" },
-    "tax_payments":          { "federal": 0.00, "state": 0.00, "last_seen": "2024-01-15" }
+    "dscr": 5.06
   },
   "validation": {
     "balance_check": "passed",
@@ -287,268 +269,211 @@ func main() {
     "discrepancy": 0.00
   },
   "summary": {
-    "narrative": "Healthy operating account with growing balance, strong DSCR, and no NSF activity in the trailing 60 days.",
+    "narrative": "Healthy operating account with growing balance and no recent NSF activity.",
     "key_concerns": ["One NSF event 90+ days prior"],
-    "strengths": ["DSCR > 5.0", "No stacking", "Recurring revenue ~70% of deposits"]
+    "strengths": ["DSCR > 5.0", "No stacking"]
   },
   "confidence": {
-    "overall": 0.994,
-    "text_quality": 0.998,
-    "table_extraction": 0.991,
-    "template_match": 0.997,
-    "by_category": {
-      "cash_flow": 0.998,
-      "revenue":   0.992,
-      "debt":      0.985,
-      "expenses":  0.989,
-      "identity":  0.999
-    },
+    "overall": 0.97,
+    "by_category": { "cash_flow": 0.98, "revenue": 0.96, "debt": 0.95 },
     "needs_human_review": false
   },
-  "extraction_method": "pdfplumber",
-  "page_count": 6,
   "processing_time_ms": 3247,
-  "template_match": {
-    "id": "chase_checking_v3",
-    "bank_name": "JPMorgan Chase",
-    "confidence": 0.997,
-    "fallback_used": false,
-    "signals": [
-      { "category": "header_logo",  "description": "Chase logo detected on page 1" },
-      { "category": "layout_match", "description": "Account summary block matches v3 layout" }
-    ],
-    "alternatives": [
-      { "id": "chase_checking_v2", "bank_name": "JPMorgan Chase", "confidence": 0.612 }
-    ]
-  },
-  "metadata": {
-    "winning_tier": "pdfplumber",
-    "tiers_attempted": 1,
-    "total_processing_time_ms": 3247,
-    "bank_detected": "JPMorgan Chase",
-    "template_used": "chase_checking_v3",
-    "template_match_confidence": 0.997,
-    "document_type_classified": "bank_statement",
-    "classification_confidence": 0.998,
-    "classification_method": "structural",
-    "fields_extracted_count": 13,
-    "fields_missing": [],
-    "needs_human_review": false,
-    "gemini_tokens_used": null,
-    "gemini_cost_estimate": null
-  },
-  "quality": {
-    "passed": true,
-    "overall_score": 0.97,
-    "processing_allowed": true,
-    "issues": [],
-    "rejection_reason": null,
-    "recommendation": null
-  },
-  "parsed_data": null
+  "tier_logs": [
+    { "tier": "pdfplumber", "success": true, "duration_ms": 812 }
+  ],
+  "quality": { "passed": true, "overall_score": 0.97 }
 }`,
   callouts: [
-    { field: "template_match", label: "Template matched" },
-    { field: "validation.balance_check", label: "Balance check passed" },
-    { field: "confidence.by_category", label: "Per-category confidence" },
-    { field: "cash_flow / debt", label: "Underwriter signals computed" },
+    { field: 'template_used', label: 'Template matched' },
+    { field: 'validation.balance_check', label: 'Balance reconciled' },
+    { field: 'confidence', label: 'Confidence + review flag' },
+    { field: 'tier_logs', label: 'Per-tier trace' },
   ],
-};
-
-export const templateCoverage = {
-  eyebrow: "BANK TEMPLATES",
-  headline: "14 templates. 99%+ accuracy on supported banks.",
-  banks: [
-    { name: "Chase", accuracy: "99.4%" },
-    { name: "Bank of America", accuracy: "99.1%" },
-    { name: "Wells Fargo", accuracy: "98.7%" },
-    { name: "Citi", accuracy: "99.0%" },
-    { name: "US Bank", accuracy: "98.9%" },
-    { name: "PNC", accuracy: "98.5%" },
-    { name: "Capital One", accuracy: "99.2%" },
-    { name: "TD Bank", accuracy: "98.8%" },
-    { name: "Truist", accuracy: "98.3%" },
-    { name: "Fifth Third", accuracy: "98.1%" },
-    { name: "Regions", accuracy: "97.9%" },
-    { name: "KeyBank", accuracy: "98.0%" },
-    { name: "Huntington", accuracy: "97.8%" },
-    { name: "M&T Bank", accuracy: "98.2%" },
-  ],
-  fallbackNote:
-    "Don't see your bank? The generic parser handles 4,200+ institutions.",
-  fallbackCTA: { label: "Request a template", href: "/docs/templates" },
-};
+  docsLink: { label: 'Read the API reference', href: '/docs/api/parse' },
+}
 
 export const metrics = {
-  eyebrow: "TRUST LAYER",
-  headline: "Auditable by design.",
+  eyebrow: 'Trust layer',
+  headline: 'Auditable by design.',
+  /** No measured benchmark exists yet — every value is a labeled placeholder. */
   items: [
-    { value: "99.2%", label: "Field extraction accuracy" },
-    { value: "100%", label: "Balance reconciliation coverage" },
-    { value: "<12s", label: "Median parse time (10 pages)" },
-    { value: "25+", label: "Risk indicators per document" },
+    { value: '—', label: 'Field extraction accuracy', placeholder: true },
+    { value: '—', label: 'Median parse time (10 pages)', placeholder: true },
+    { value: '13', label: 'Bank-specific templates', placeholder: false },
+    { value: '25+', label: 'Risk indicators per statement', placeholder: false },
   ],
   description:
-    "Every parse result includes a full validation trace: which template matched, how confidence was computed, and where each field was sourced from. No black-box outputs. Built for teams that answer to auditors.",
-};
+    'Every parse result includes its own trace: which extraction tier won and how long each took, which template matched, how confidence was computed, and whether the balance reconciled. No black-box outputs.',
+}
+
+export const security = {
+  eyebrow: 'Security & compliance',
+  headline: 'Built for teams that answer to auditors.',
+  facts: [
+    {
+      title: 'Runs on AWS',
+      body: 'Serverless on AWS Lambda behind API Gateway, with S3, SQS and DynamoDB for async jobs. Infrastructure is defined in Terraform.',
+    },
+    {
+      title: 'Human-in-the-loop',
+      body: 'Low-confidence parses are flagged needs_human_review, and statements that fail balance reconciliation are added to a review queue instead of passing silently.',
+    },
+    {
+      title: 'Full extraction trace',
+      body: 'Each response records tier attempts and timings, the template match and its alternatives, and quality-gate results.',
+    },
+  ],
+  badges: [
+    { label: 'SOC 2 Type II', note: 'Status to be confirmed' },
+    { label: 'Data retention policy', note: 'To be published' },
+    { label: 'Data processing agreement', note: 'To be published' },
+  ],
+}
 
 export const comparison = {
-  eyebrow: "WHY LEDGER",
-  headline: "Built for finance, not generic OCR.",
-  headers: ["Feature", "Ledger", "Generic OCR", "LLM-only"],
+  eyebrow: 'Why Ledger',
+  headline: 'Built for finance, not generic OCR.',
+  headers: ['Capability', 'Ledger', 'Generic OCR', 'LLM-only'],
   rows: [
-    {
-      feature: "Bank-specific templates",
-      ledger: true,
-      ocr: false,
-      llm: false,
-    },
-    {
-      feature: "Balance reconciliation",
-      ledger: true,
-      ocr: false,
-      llm: "partial",
-    },
-    {
-      feature: "Field-level confidence",
-      ledger: true,
-      ocr: "partial",
-      llm: false,
-    },
-    { feature: "PII redaction", ledger: true, ocr: false, llm: false },
-    { feature: "Risk enrichment", ledger: true, ocr: false, llm: false },
-    { feature: "Multi-file stitching", ledger: true, ocr: false, llm: false },
-    { feature: "Audit trail", ledger: true, ocr: "partial", llm: false },
-  ],
-};
+    { feature: 'Bank-specific templates', ledger: true, ocr: false, llm: false },
+    { feature: 'Balance reconciliation', ledger: true, ocr: false, llm: 'partial' },
+    { feature: 'Confidence scoring + review routing', ledger: true, ocr: 'partial', llm: false },
+    { feature: 'Underwriting risk indicators', ledger: true, ocr: false, llm: 'partial' },
+    { feature: 'Pre-extraction quality gate', ledger: true, ocr: 'partial', llm: false },
+    { feature: 'Per-stage audit trail', ledger: true, ocr: 'partial', llm: false },
+  ] as { feature: string; ledger: boolean | 'partial'; ocr: boolean | 'partial'; llm: boolean | 'partial' }[],
+}
 
 export const useCases = {
-  eyebrow: "WHO USES LEDGER",
-  headline: "Built for the institutional middle office.",
+  eyebrow: 'Who uses Ledger',
+  headline: 'Built for the institutional middle office.',
   items: [
     {
-      icon: "BadgeDollarSign",
-      title: "MCA underwriters",
+      icon: 'BadgeDollarSign',
+      title: 'MCA underwriters',
       description:
-        "Automated lender matching, NSF detection, average daily balance calculation, and revenue consistency scoring. Process applications in minutes, not hours.",
+        'NSF detection, average daily balance, existing-position stacking and revenue consistency, computed from the statements you already collect.',
     },
     {
-      icon: "Building2",
-      title: "Lenders and banks",
+      icon: 'Building2',
+      title: 'Lenders and banks',
       description:
-        "KYB document intake, statement verification, and fraud screening. Validate income claims against extracted transaction data with field-level confidence.",
+        'Statement intake and verification for small-business credit. Check stated revenue against extracted deposits with confidence on every field.',
     },
     {
-      icon: "Calculator",
-      title: "Accounting platforms",
+      icon: 'Calculator',
+      title: 'Lending platforms',
       description:
-        "Bank statement reconciliation at scale. Stitch multi-month statements, extract transaction categories, and flag discrepancies automatically.",
+        'Embed statement parsing in your own origination flow through a REST API, with async jobs for large files.',
     },
   ],
-};
+}
+
+export const testimonial = {
+  quote: 'Customer quote goes here — one or two sentences on the measurable outcome Ledger delivered.',
+  name: 'Customer name',
+  role: 'Title, Company',
+}
 
 export const pricing = {
-  eyebrow: "PRICING",
-  headline: "Pay per document. No platform fees.",
-  subheadline:
-    "All plans include balance validation, confidence scoring, and PII redaction.",
+  eyebrow: 'Pricing',
+  headline: 'Pay per document. No platform fees.',
+  subheadline: 'All plans include balance validation, confidence scoring and risk enrichment.',
+  /** Tier prices are placeholders until pricing is confirmed. */
+  placeholder: true,
   tiers: [
     {
-      name: "Developer",
-      price: "Free",
-      priceDetail: "100 parses/month",
-      features: [
-        "100 parses per month",
-        "Community support",
-        "Basic templates (top 5 banks)",
-        "Balance validation",
-        "Confidence scoring",
-      ],
-      cta: { label: "Try the demo", href: "/app" },
+      name: 'Developer',
+      price: 'Free',
+      priceDetail: '100 parses/month',
+      features: ['100 parses per month', 'All bank templates', 'Balance validation', 'Confidence scoring', 'Community support'],
+      cta: { label: 'Try the demo', href: '/app' },
       highlighted: false,
     },
     {
-      name: "Production",
-      price: "$0.10",
-      priceDetail: "per parse",
-      features: [
-        "Volume discounts available",
-        "All 14 bank templates",
-        "Full validation + enrichment",
-        "PII redaction",
-        "Email support",
-        "Multi-file stitching",
-      ],
-      cta: { label: "Try the demo", href: "/app" },
+      name: 'Production',
+      price: '$0.10',
+      priceDetail: 'per parse',
+      features: ['Volume discounts', 'Full enrichment', 'Async jobs for large files', 'Human review queue', 'Email support'],
+      cta: { label: 'Try the demo', href: '/app' },
       highlighted: true,
     },
     {
-      name: "Institutional",
-      price: "Custom",
-      priceDetail: "annual contract",
-      features: [
-        "Guaranteed SLA",
-        "Dedicated infrastructure",
-        "Custom template development",
-        "Direct integration support",
-        "SOC 2 compliance docs",
-        "Priority enrichment updates",
-      ],
-      cta: { label: "Talk to sales", href: "/contact" },
+      name: 'Institutional',
+      price: 'Custom',
+      priceDetail: 'annual contract',
+      features: ['Uptime SLA (terms TBD)', 'Custom template development', 'Direct integration support', 'Security review support', 'Dedicated contact'],
+      cta: { label: 'Contact sales', href: CONTACT_SALES_HREF },
       highlighted: false,
     },
   ],
-};
+}
+
+/** Answers are restricted to facts verifiable in the repo. */
+export const faq = {
+  eyebrow: 'FAQ',
+  headline: 'Common questions',
+  items: [
+    {
+      q: 'Which documents does Ledger support?',
+      a: 'Bank statements, business and personal tax returns (1120, 1120S, 1065, Schedule C, 1040), MCA applications and MCA approval letters. Documents are classified automatically.',
+    },
+    {
+      q: 'What if my bank isn’t on the template list?',
+      a: 'Statements from other banks go through the generic parser. The response tells you whether a template matched or the fallback was used, and the confidence reflects it.',
+    },
+    {
+      q: 'How do I handle large files?',
+      a: 'Use the async jobs API: POST /jobs returns a presigned S3 upload, a worker processes the file, and GET /jobs/{id} returns the result when it completes.',
+    },
+    {
+      q: 'What happens when Ledger isn’t confident?',
+      a: 'When overall confidence is low, the response sets needs_human_review. When a statement’s balances don’t reconcile, the validation block reports the discrepancy and the document is added to the review queue.',
+    },
+    {
+      q: 'Is there an SDK?',
+      a: 'Not yet. Ledger is a plain REST API with an OpenAPI schema, so any HTTP client works. See the API reference for request and response shapes.',
+    },
+  ],
+}
 
 export const finalCTA = {
-  headline: "Start parsing in five minutes.",
-  subheadline: "Free to try. No credit card. 100 parses on the house.",
-  primaryCTA: { label: "Try the demo", href: "/app" },
-  secondaryCTA: { label: "Read the docs", href: "/docs" },
-  installLine: "npm install @yieldstream/ledger",
-};
+  headline: 'Start parsing in five minutes.',
+  subheadline: 'Upload a statement in the demo, or talk to us about volume.',
+  primaryCTA: { label: 'Try the demo', href: '/app' },
+  secondaryCTA: { label: 'Contact sales', href: CONTACT_SALES_HREF },
+  tertiaryCTA: { label: 'Read the docs', href: '/docs' },
+}
 
 export const footer = {
   sections: [
     {
-      title: "Product",
+      title: 'Product',
       links: [
-        { label: "Features", href: "#features" },
-        { label: "Pricing", href: "#pricing" },
-        { label: "Templates", href: "#templates" },
-        { label: "Changelog", href: "/changelog" },
-        { label: "Status", href: "/status" },
+        { label: 'Features', href: '/#features' },
+        { label: 'Security', href: '/#security' },
+        { label: 'Pricing', href: '/#pricing' },
+        { label: 'Changelog', href: '/changelog' },
+        { label: 'Demo', href: '/app' },
       ],
     },
     {
-      title: "Developers",
+      title: 'Developers',
       links: [
-        { label: "Documentation", href: "/docs" },
-        { label: "API reference", href: "/docs/api" },
-        { label: "SDKs", href: "/docs/sdks" },
-        { label: "Examples", href: "/docs/examples" },
-        { label: "Postman collection", href: "/docs/postman" },
+        { label: 'Documentation', href: '/docs' },
+        { label: 'Quickstart', href: '/docs/quickstart' },
+        { label: 'API reference', href: '/docs/api/parse' },
+        { label: 'Supported documents', href: '/docs/supported-documents' },
       ],
     },
     {
-      title: "Company",
+      title: 'Company',
       links: [
-        { label: "About", href: "/about" },
-        { label: "Blog", href: "/blog" },
-        { label: "YieldStream platform", href: "https://yieldstream.io" },
-        { label: "Contact", href: "/contact" },
-      ],
-    },
-    {
-      title: "Legal",
-      links: [
-        { label: "Terms", href: "/terms" },
-        { label: "Privacy", href: "/privacy" },
-        { label: "Security", href: "/security" },
-        { label: "DPA", href: "/dpa" },
+        { label: 'YieldStream', href: 'https://yieldstream.io' },
+        { label: 'Contact sales', href: CONTACT_SALES_HREF },
       ],
     },
   ],
-  copyright:
-    "\u00A9 2026 YieldStream LLC. Ledger is a product of YieldStream LLC.",
-};
+  copyright: '© 2026 YieldStream LLC. Ledger is a product of YieldStream LLC.',
+}
